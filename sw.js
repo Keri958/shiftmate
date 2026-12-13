@@ -1,7 +1,7 @@
-const CACHE='shiftmate-static-v2';
+const CACHE='shiftmate-static-v3';
 const CORE=[
-  './','./index.html','./start.html','./workspace.html',
-  './styles.css','./app.js','./account.js','./workspace.js',
+  './','./index.html','./start.html','./workspace.html','./join.html','./employee.html',
+  './styles.css','./app.js','./account.js','./workspace.js','./join.js','./employee.js',
   './manifest.webmanifest','./assets/shiftmate-logo.svg'
 ];
 self.addEventListener('install',event=>{
