@@ -52,3 +52,18 @@
 .swap-employee-panel textarea{width:100%;border:1px solid #e2e9f2;border-radius:8px;padding:10px;font:12px system-ui;resize:vertical}
 .swap-employee-panel .primary-btn{border:0;cursor:pointer}
 @media(max-width:760px){.swap-actions button{flex:1}.swap-request-head{align-items:flex-start}}
+
+/* Persistent employee invitation links */
+.invitation-links-panel{margin:14px 0 4px;padding:12px;border:1px solid #e5ebf4;border-radius:12px;background:#f8faff}
+.invite-panel-heading{display:grid;gap:4px;margin-bottom:9px}
+.invite-panel-heading b{font-size:12px;color:#172b4d}
+.invite-panel-heading small,.invite-link-info small{font-size:10px;line-height:1.5;color:#748197}
+.invitation-links{display:grid;gap:8px}
+.invite-empty{font-size:11px;color:#8290a5;line-height:1.5}
+.invite-link-card{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;background:#fff;border:1px solid #e8edf5;border-radius:9px}
+.invite-link-info{display:grid;gap:3px;min-width:0}
+.invite-link-info b{font-size:11px;color:#233653}
+.invite-link-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.invite-link-actions button,.invite-link-actions a{font-size:10px;padding:7px 9px;text-decoration:none}
+.invite-expired{font-size:10px;color:#b35c42}
+@media(max-width:520px){.invite-link-card{align-items:flex-start;flex-direction:column}.invite-link-actions{width:100%}.invite-link-actions>*{flex:1;text-align:center}}
