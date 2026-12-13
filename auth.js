@@ -15,7 +15,7 @@ async function loadWorkspace(user){
 $("signUpBtn").addEventListener("click",async()=>{
  const {email,password}=credentials();if(!email||password.length<8){status("Enter a valid email and a password of at least 8 characters.","error");return;}
  status("Creating your account…");
- const {data,error}=await supabase.auth.signUp({email,password});
+ const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+"/"}});
  if(error){status(error.message,"error");return;}
  if(data.session){await loadWorkspace(data.user);}else{status("Account created. Check your email for the confirmation link, then return here and log in.","success");}
 });
