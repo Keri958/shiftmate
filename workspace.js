@@ -39,22 +39,30 @@ else{
    box.innerHTML=data.map(r=>{const fmt=v=>v?new Date(v).toLocaleString([],{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Shift";return '<article class="swap-request"><div class="swap-request-head"><b>'+safe(r.requester?.display_name||"Employee")+' ↔ '+safe(r.target?.display_name||"Employee")+'</b><span class="swap-status '+safe(r.status)+'">'+safe(r.status)+'</span></div><p>'+safe(fmt(r.requester_shift?.starts_at))+' ↔ '+safe(fmt(r.target_shift?.starts_at))+'</p>'+(r.note?'<small>'+safe(r.note)+'</small>':"")+(r.status==="pending"?'<div class="swap-actions"><button type="button" class="primary-btn swap-decision" data-id="'+safe(r.id)+'" data-decision="approved">Approve swap</button><button type="button" class="account-secondary swap-decision" data-id="'+safe(r.id)+'" data-decision="rejected">Reject</button></div>':"")+'</article>';}).join("");
   }
   $q("refreshSwapRequests").addEventListener("click",loadSwapRequests);$q("swapRequestList").addEventListener("click",async e=>{const btn=e.target.closest(".swap-decision");if(!btn)return;btn.disabled=true;message("Reviewing swap request…");const {error}=await db.rpc("decide_shift_swap",{p_request_id:btn.dataset.id,p_decision:btn.dataset.decision});if(error){message("Could not review request: "+error.message,true);btn.disabled=false;return;}message("Swap request "+btn.dataset.decision+".");await Promise.all([loadSwapRequests(),loadRoster()]);});
+  const inviteStorageKey="shiftmate-invites-"+companyId;
+  function savedInvites(){try{return JSON.parse(localStorage.getItem(inviteStorageKey)||"{}");}catch{return {};}}
+  function renderInviteLinks(){
+   const panel=$q("invitationLinks");if(!panel)return;
+   const saved=savedInvites(),entries=Object.entries(saved).filter(([,v])=>v&&v.link);
+   if(!entries.length){panel.innerHTML='<div class="invite-empty">Your generated employee invitation links will stay listed here on this device.</div>';return;}
+   panel.innerHTML=entries.map(([id,v])=>{const expired=Date.now()>v.expiresAt;return '<article class="invite-link-card"><div class="invite-link-info"><b>'+safe(v.name||v.email||"Employee")+'</b><small>'+safe(v.email||"")+' · '+(expired?'<span class="invite-expired">Link expired</span>':'Expires '+safe(new Date(v.expiresAt).toLocaleString()))+'</small></div><div class="invite-link-actions">'+(expired?'<span class="invite-expired">Generate a new link using Get link above.</span>':'<button type="button" class="account-secondary invite-copy" data-id="'+safe(id)+'">Copy link</button><a class="account-secondary invite-open" href="'+safe(v.link)+'" target="_blank" rel="noopener">Open</a>')+'</div></article>';}).join("");
+   panel.querySelectorAll(".invite-copy").forEach(btn=>btn.addEventListener("click",async()=>{const item=savedInvites()[btn.dataset.id];if(!item)return;try{await navigator.clipboard.writeText(item.link);message("Invitation link copied. Send it to "+item.email+".");}catch{message("Copy unavailable. Tap Open, then copy the address from your browser.");}}));
+  }
   async function createAndShowInvite(memberId,email){
    message("Creating invitation link…");
    const {data:token,error}=await db.rpc("create_employee_invite",{p_member_id:memberId});
    if(error){message("Could not create invitation: "+error.message,true);return;}
    const link=location.origin+"/join.html?token="+encodeURIComponent(token);
-   status.replaceChildren(document.createTextNode("Private 7-day invitation link for "+email+": "));
-   const anchor=document.createElement("a");anchor.href=link;anchor.textContent="Open invitation";anchor.target="_blank";anchor.rel="noopener";status.append(anchor);
-   const copy=document.createElement("button");copy.type="button";copy.className="account-secondary";copy.textContent="Copy link";
-   copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(link);message("Invitation link copied. Send it to "+email+".");}catch{message("Copy unavailable. Open the invitation link and copy it from the address bar.");}});
-   status.append(document.createTextNode(" "),copy);
+   const saved=savedInvites();saved[memberId]={email,name:staff.find(p=>p.id===memberId)?.name||email,link,createdAt:Date.now(),expiresAt:Date.now()+7*24*60*60*1000};
+   try{localStorage.setItem(inviteStorageKey,JSON.stringify(saved));}catch{}
+   renderInviteLinks();
+   message("Invitation link saved in the Invitation links section below. Copy it and send it to "+email+".");
   }
   $q("staffList").addEventListener("click",async e=>{const btn=e.target.closest(".invite-again");if(!btn)return;const person=staff.find(p=>p.id===btn.dataset.memberId);if(person)await createAndShowInvite(person.id,person.email);});
   $q("addStaffBtn").addEventListener("click",()=>{$q("staffForm").classList.toggle("hidden");$q("staffName").focus();});
   $q("staffForm").addEventListener("submit",async e=>{e.preventDefault();const name=$q("staffName").value.trim(),email=$q("staffEmail").value.trim().toLowerCase();if(!name||!email)return;if(staff.some(p=>p.email?.toLowerCase()===email)){message("This email is already on your team.",true);return;}message("Adding team member…");const {data:person,error}=await db.from("company_members").insert({company_id:companyId,email,display_name:name,role:"employee",status:"invited"}).select("id,display_name,email,status").single();if(error){message("Could not add employee: "+error.message,true);return;}$q("staffName").value="";$q("staffEmail").value="";$q("staffForm").classList.add("hidden");await loadRoster();await createAndShowInvite(person.id,email);});
   $q("shiftForm").addEventListener("submit",async e=>{e.preventDefault();const memberId=$q("shiftEmployee").value,date=$q("shiftDate").value,start=$q("shiftStart").value,end=$q("shiftEnd").value,role=$q("shiftRole").value.trim();if(!memberId){message("Add and select a team member first.",true);return;}if(!date||end<=start){message("Choose an end time later than the start time.",true);return;}const from=new Date(date+"T"+start),to=new Date(date+"T"+end);message("Saving shift…");const {error}=await db.from("shifts").insert({company_id:companyId,member_id:memberId,starts_at:from.toISOString(),ends_at:to.toISOString(),role_label:role||"Staff",created_by:user.id});if(error){message("Could not save shift: "+error.message,true);return;}await loadRoster();message("Shift saved to your online roster.");});
   const change=async d=>{offset+=d;await loadRoster();};$q("prevWeek").addEventListener("click",()=>change(-1));$q("nextWeek").addEventListener("click",()=>change(1));$q("todayWeek").addEventListener("click",()=>{offset=0;loadRoster();});
-  $q("shiftDate").value=iso(today);await loadRoster();await loadSwapRequests();
+  $q("shiftDate").value=iso(today);renderInviteLinks();await loadRoster();await loadSwapRequests();
  }
 }
