@@ -1,0 +1,40 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const db=createClient("https://ymlmhdfnqeaplduujwih.supabase.co","sb_publishable__xdrpKKN5l2OvvupObwPdw_s2W5nsih");
+const $=id=>document.getElementById(id);
+$("workspaceLogout").addEventListener("click",async()=>{await db.auth.signOut();location.href="start.html";});
+const {data:{session}}=await db.auth.getSession();
+if(!session?.user){$("workspaceGate").innerHTML='Please <a href="start.html">log in</a> to open your private workspace.';}
+else{
+ const {data:members,error}=await db.from("company_members").select("company_id,display_name,role,status").eq("user_id",session.user.id).eq("status","active").eq("role","manager").limit(1);
+ if(error){$("workspaceGate").textContent="Could not verify manager access: "+error.message;}
+ else if(!members?.length){$("workspaceGate").innerHTML='No manager workspace found. <a href="start.html">Finish account setup</a>.';}
+ else{
+  $("workspaceGate").classList.add("account-hidden");$("workspaceContent").classList.remove("account-hidden");
+  const $q=id=>document.getElementById(id),status=$q("formMessage"),companyId=members[0].company_id,user=session.user;
+  const today=new Date();today.setHours(0,0,0,0);let offset=0,staff=[],shifts=[];
+  const iso=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10);};
+  const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const startWeek=()=>{const d=new Date(today);d.setDate(d.getDate()-((d.getDay()+6)%7)+offset*7);return d;};
+  const message=(s,bad=false)=>{status.textContent=s;status.style.color=bad?"#b33":"#159568";};
+  function render(){
+   const start=iso(startWeek()),end=new Date(startWeek());end.setDate(end.getDate()+7);const endIso=iso(end),weekly=shifts.filter(s=>s.date>=start&&s.date<endIso);
+   $q("totalStaff").textContent=staff.length;$q("totalShifts").textContent=weekly.length;$q("totalHours").textContent=weekly.reduce((n,s)=>n+Math.max(0,(new Date("1970-01-01T"+s.end)-new Date("1970-01-01T"+s.start))/3600000),0).toFixed(1);
+   $q("weekLabel").textContent=startWeek().toLocaleDateString(undefined,{day:"numeric",month:"short"})+" – "+new Date(end.getTime()-86400000).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+   $q("staffList").innerHTML=staff.length?staff.map(p=>'<div class="staff-item"><span class="staff-initial">'+safe((p.name||"?")[0].toUpperCase())+'</span><b>'+safe(p.name)+'</b><small style="margin-left:auto;color:#8290a5">'+(p.status==="invited"?"Pending account":"Active")+"</small></div>").join(""):'<div class="empty-state">No team members yet. Add your first employee.</div>';
+   const select=$q("shiftEmployee"),old=select.value;select.innerHTML=staff.length?'<option value="">Choose employee</option>'+staff.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+"</option>").join(""):'<option value="">Add a team member first</option>';if(staff.some(p=>p.id===old))select.value=old;
+   const names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+   $q("calendarGrid").innerHTML=names.map((name,i)=>{const d=new Date(startWeek());d.setDate(d.getDate()+i);const date=iso(d),items=shifts.filter(s=>s.date===date).sort((a,b)=>a.start.localeCompare(b.start));return '<div class="day-column '+(date===iso(today)?"is-today":"")+'"><div class="day-head"><b>'+name+'</b><span>'+d.getDate()+"</span></div>"+(items.length?items.map(s=>{const person=staff.find(p=>p.id===s.member_id),period=s.start<"12:00"?"morning":s.start<"17:00"?"afternoon":"evening";return '<div class="shift-chip '+period+'"><b>'+safe(person?.name||"Staff")+"</b><span>"+s.start+"–"+s.end+"</span><span>"+safe(s.role||"Team shift")+"</span></div>";}).join(""):'<div class="empty-day">No shifts</div>')+"</div>";}).join("");
+  }
+  async function loadRoster(){
+   const start=startWeek(),end=new Date(start);end.setDate(end.getDate()+7);
+   const [people,planned]=await Promise.all([db.from("company_members").select("id,display_name,email,status").eq("company_id",companyId).order("created_at"),db.from("shifts").select("id,member_id,starts_at,ends_at,role_label").eq("company_id",companyId).gte("starts_at",start.toISOString()).lt("starts_at",end.toISOString())]);
+   if(people.error){message("Could not load team: "+people.error.message,true);return;}if(planned.error){message("Could not load shifts: "+planned.error.message,true);return;}
+   staff=(people.data||[]).map(p=>({...p,name:p.display_name}));shifts=(planned.data||[]).map(s=>{const a=new Date(s.starts_at),b=new Date(s.ends_at);return {...s,date:iso(a),start:a.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false}),end:b.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false}),role:s.role_label};});render();message("Your shared company roster is connected. Changes are saved online.");
+  }
+  $q("addStaffBtn").addEventListener("click",()=>{$q("staffForm").classList.toggle("hidden");$q("staffName").focus();});
+  $q("staffForm").addEventListener("submit",async e=>{e.preventDefault();const name=$q("staffName").value.trim(),email=$q("staffEmail").value.trim().toLowerCase();if(!name||!email)return;if(staff.some(p=>p.email?.toLowerCase()===email)){message("This email is already on your team.",true);return;}message("Adding team member…");const {data,error}=await db.from("company_members").insert({company_id:companyId,email,display_name:name,role:"employee",status:"invited"}).select("id,display_name,email,status").single();if(error){message("Could not add employee: "+error.message,true);return;} $q("staffName").value="";$q("staffEmail").value="";$q("staffForm").classList.add("hidden");await loadRoster();message("Team member added. Invitation sign-in is coming next.");});
+  $q("shiftForm").addEventListener("submit",async e=>{e.preventDefault();const memberId=$q("shiftEmployee").value,date=$q("shiftDate").value,start=$q("shiftStart").value,end=$q("shiftEnd").value,role=$q("shiftRole").value.trim();if(!memberId){message("Add and select a team member first.",true);return;}if(!date||end<=start){message("Choose an end time later than the start time.",true);return;}const from=new Date(date+"T"+start),to=new Date(date+"T"+end);message("Saving shift…");const {error}=await db.from("shifts").insert({company_id:companyId,member_id:memberId,starts_at:from.toISOString(),ends_at:to.toISOString(),role_label:role||"Staff",created_by:user.id});if(error){message("Could not save shift: "+error.message,true);return;}await loadRoster();message("Shift saved to your online roster.");});
+  const change=async d=>{offset+=d;await loadRoster();};$q("prevWeek").addEventListener("click",()=>change(-1));$q("nextWeek").addEventListener("click",()=>change(1));$q("todayWeek").addEventListener("click",()=>{offset=0;loadRoster();});
+  $q("shiftDate").value=iso(today);await loadRoster();
+ }
+}
