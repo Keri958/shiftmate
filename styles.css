@@ -33,3 +33,22 @@
 .workspace-gate{background:#fff;border:1px solid #e8edf6;border-radius:14px;padding:18px;color:#53627a;font-size:13px}.workspace-gate a{color:#1678ed;font-weight:700}
 .workspace-main .scheduler-layout{grid-template-columns:1.5fr 1fr}
 @media(max-width:760px){.account-main{margin-top:18px}.account-page-card{padding:20px}.workspace-main{padding:0 16px;margin-top:18px}.workspace-welcome{align-items:flex-start;flex-direction:column}.workspace-user{gap:8px}.workspace-live{font-size:8px}.workspace-main .scheduler-layout{grid-template-columns:1fr}.workspace-topbar{padding:0 16px}}
+
+/* Shift swap workflow */
+.employee-content{display:grid;gap:16px}
+.swap-manager-panel{margin-top:16px}
+.swap-request-list{display:grid;gap:10px}
+.swap-request{border:1px solid #e8edf6;border-radius:12px;padding:13px;background:#fbfcff}
+.swap-request-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.swap-request-head b{font-size:12px}
+.swap-request p{font-size:11px;color:#64748b;margin:8px 0 4px}
+.swap-request small{display:block;color:#7b879b;font-size:10px;line-height:1.5}
+.swap-status{font-size:9px;text-transform:capitalize;font-weight:800;padding:5px 8px;border-radius:20px;background:#edf2f8;color:#64748b}
+.swap-status.pending{background:#fff3df;color:#a86c0c}
+.swap-status.approved{background:#e8f8ef;color:#168354}
+.swap-status.rejected{background:#fff0f0;color:#ae4848}
+.swap-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.swap-actions button{border:0;cursor:pointer;font-size:10px;padding:9px 12px}
+.swap-employee-panel textarea{width:100%;border:1px solid #e2e9f2;border-radius:8px;padding:10px;font:12px system-ui;resize:vertical}
+.swap-employee-panel .primary-btn{border:0;cursor:pointer}
+@media(max-width:760px){.swap-actions button{flex:1}.swap-request-head{align-items:flex-start}}
