@@ -10,7 +10,9 @@ const SUPABASE_URL="https://ymlmhdfnqeaplduujwih.supabase.co";
 const SUPABASE_KEY="sb_publishable__xdrpKKN5l2OvvupObwPdw_s2W5nsih";
 const db=createClient(SUPABASE_URL,SUPABASE_KEY);
 (()=> {
- const $=s=>document.querySelector(s),status=$('#formMessage');
+ const $=s=>document.querySelector(s);
+ if(!$('#calendarGrid')) return;
+ const status=$('#formMessage');
  const today=new Date();today.setHours(0,0,0,0);
  const iso=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
