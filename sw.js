@@ -1,4 +1,4 @@
-const CACHE='shiftmate-static-v3';
+const CACHE='shiftmate-static-v4';
 const CORE=[
   './','./index.html','./start.html','./workspace.html','./join.html','./employee.html',
   './styles.css','./app.js','./account.js','./workspace.js','./join.js','./employee.js',
