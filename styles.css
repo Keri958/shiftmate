@@ -67,3 +67,16 @@
 .invite-link-actions button,.invite-link-actions a{font-size:10px;padding:7px 9px;text-decoration:none}
 .invite-expired{font-size:10px;color:#b35c42}
 @media(max-width:520px){.invite-link-card{align-items:flex-start;flex-direction:column}.invite-link-actions{width:100%}.invite-link-actions>*{flex:1;text-align:center}}
+
+/* Employee in-app notifications */
+.notifications-panel{margin-top:16px}
+.notification-count{display:inline-block;margin-left:5px;padding:4px 7px;border-radius:20px;background:#eaf3ff;color:#1769bd;font:800 9px system-ui;vertical-align:middle}
+.notification-list{display:grid;gap:8px}
+.notification-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid #e7edf5;border-radius:11px;background:#fff}
+.notification-item.unread{background:#f4f8ff;border-color:#cfe2fb}
+.notification-copy{min-width:0}
+.notification-copy b{font-size:11px;color:#1d3150}
+.notification-copy p{font-size:11px;color:#5f6f86;line-height:1.5;margin:5px 0}
+.notification-copy small{font-size:9px;color:#8b97a9}
+.notification-item button{font-size:9px;padding:8px 10px;white-space:nowrap}
+@media(max-width:520px){.notification-item{align-items:flex-start;flex-direction:column}.notification-item button{align-self:flex-end}}
