@@ -16,3 +16,20 @@
 .account-status.success{background:#eaf8f0;color:#18734b}
 .account-hidden{display:none!important}
 @media(max-width:600px){.account-section{margin:15px 16px 50px;padding:18px}.account-grid{grid-template-columns:1fr}}
+
+/* Separate account and private workspace pages */
+.inside-page{min-height:100vh;background:radial-gradient(circle at 10% 10%,#e8f5ff 0,transparent 28%),#f7f9fd}
+.back-link{color:#53627a;text-decoration:none;font-size:13px;font-weight:700}
+.account-main{max-width:650px;margin:35px auto 70px;padding:0 18px}
+.step-line{display:flex;align-items:center;gap:10px;margin:0 auto 17px;max-width:540px}
+.step-dot{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:#e6edf6;color:#71819a;font-size:12px;font-weight:800}
+.step-dot.active{background:#1678ed;color:#fff}.step-line-bar{height:2px;flex:1;background:#dce7f5}.step-caption{font-size:9px;letter-spacing:1px;color:#8190a5;font-weight:800}
+.account-page-card{max-width:none;margin:0;padding:30px;box-shadow:0 22px 65px #18325d10}
+.account-page-card h1,.workspace-welcome h1{font:800 clamp(28px,5vw,38px)/1.1 system-ui;margin:13px 0;color:#10203c;letter-spacing:-1px}
+.account-page-card .primary-btn{text-align:center}.input-hint{font-size:11px!important;margin:7px 0 0!important;color:#8a97a9!important}
+.account-footnote{text-align:center;font-size:11px;color:#8793a6;margin-top:17px}
+.workspace-topbar{max-width:1240px}.workspace-user{display:flex;align-items:center;gap:15px}.workspace-live{font-size:9px;letter-spacing:1px;color:#16885c;font-weight:800}
+.workspace-main{max-width:1240px;margin:28px auto 60px;padding:0 24px}.workspace-welcome{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:25px}.workspace-welcome h1{margin:10px 0 7px}.workspace-welcome p{font-size:13px;color:#697791;margin:0}.home-link{text-decoration:none;font-size:12px;white-space:nowrap}
+.workspace-gate{background:#fff;border:1px solid #e8edf6;border-radius:14px;padding:18px;color:#53627a;font-size:13px}.workspace-gate a{color:#1678ed;font-weight:700}
+.workspace-main .scheduler-layout{grid-template-columns:1.5fr 1fr}
+@media(max-width:760px){.account-main{margin-top:18px}.account-page-card{padding:20px}.workspace-main{padding:0 16px;margin-top:18px}.workspace-welcome{align-items:flex-start;flex-direction:column}.workspace-user{gap:8px}.workspace-live{font-size:8px}.workspace-main .scheduler-layout{grid-template-columns:1fr}.workspace-topbar{padding:0 16px}}
